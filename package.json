@@ -1,0 +1,10 @@
+{
+  "name": "shooter-online",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Breakwater: browser FPS with online rooms",
+  "main": "server.js",
+  "scripts": { "start": "node server.js", "test": "node --test", "bake": "node bake.js && node bake.js 220 yard" },
+  "engines": { "node": ">=20" },
+  "dependencies": { "ws": "^8.18.0" }
+}
