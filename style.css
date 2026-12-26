@@ -540,5 +540,5 @@ i { font-style: normal; }
 #chat .cl > div { width: fit-content; max-width: 100%; margin-top: .4rem; padding: .4rem 1rem; font-size: 1.7rem; background: rgba(8, 12, 15, .66); overflow-wrap: anywhere; transition: opacity .5s; } #chat .out { opacity: 0; } #chat .sys { color: var(--mut); }
 #chat .t0 { color: #7cc8ff; } #chat .t1 { color: #ff7a6b; }
 #chat input { display: none; width: 100%; margin-top: .8rem; padding: 1.1rem 1.3rem; font-size: 1.8rem; } #chat.on input { display: block; pointer-events: auto; }
-#ui.net .menu .wrap { visibility: hidden; }
+#ui.net .menu .wrap { opacity: 0; }
 tr.me .png { color: inherit; opacity: .7; }
