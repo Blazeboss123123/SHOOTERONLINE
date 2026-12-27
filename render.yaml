@@ -1,0 +1,10 @@
+# Used by the "Deploy to Render" button in the README.
+services:
+  - type: web
+    name: shooter-online
+    runtime: node
+    plan: free
+    region: oregon # or: ohio, virginia, frankfurt, singapore. Cannot be changed after the first deploy.
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /healthz
