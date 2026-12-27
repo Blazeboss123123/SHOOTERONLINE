@@ -52,9 +52,10 @@ These are the defaults. Change any of them on the **Controls** page.
 | R | Reload |
 | 1, 2, mouse wheel | Switch weapon |
 | G / Q | Frag grenade (hold to cook) / tactical grenade |
-| V | Melee |
+| X | Hold the knife: fire to slash, and you run faster |
+| V | Quick melee without switching weapon |
 | F | Swap for a weapon on the ground |
-| 3, 4, 5 | Killstreaks: Recon Sweep (3 kills), Hammerfall airstrike (5 kills), Hornet drone (8 kills) |
+| 3, 4, 5 | Killstreaks: Recon Sweep (3 kills), Hammerfall airstrike (5 kills), Hornet drone (8 kills). Hammerfall opens a map: move the mouse to the target and click, scroll to turn the bomb line, right click to cancel |
 | I | Inspect weapon |
 | Tab | Scoreboard |
 | Enter | Chat, in online matches |

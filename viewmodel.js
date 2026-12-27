@@ -537,7 +537,7 @@
       // ---- inspect
       const ins = st.inspect > 0 && st.inspect < 1 && !r && C.inspect ? st.inspect : 0; if (ins) { curve(C.inspect.gun, ins, a6); add6(hip); K = C.inspect.lh; kp = ins; if (C.inspect.bolt) boltZ = Math.max(boltZ, track(C.inspect.bolt, ins)); }
       // ---- melee: knife in the left hand, gun pulled aside
-      const mel = st.melee > 0 ? 1 - st.melee : -1; if (mel >= 0) { curve(MELEE.gun, mel, a6); add6(1); }
+      const mel = st.melee > 0 ? 1 - st.melee : -1; if (mel >= 0) { if (!st.knife) { curve(MELEE.gun, mel, a6); add6(1); } }
       const tp = st.throwP; const thr = tp >= 0 ? (st.cooking ? Math.min(1, (st.cookT || 0) * 4.5) * 0.40 : 0.40 + tp * 0.60) : -1; if (thr >= 0) { curve(THROW.gun, thr, a6); add6(1); }
       const tb = U.ease(U.sat(st.tablet || 0)); if (tb > 0) { x += 0.055 * tb; y -= 0.075 * tb; rx -= 0.28 * tb; ry -= 0.32 * tb; rz -= 0.25 * tb; }
 
@@ -550,13 +550,16 @@
       // ---- left hand
       const L = this.tl; let use = K; if (at && kp >= at[0] && kp <= at[1]) this.attached = true; if (use) this._hand(use, kp, L); else this._t('hold', L); if (spec && spec === C.shell && this.shE < 1) { const A = this._t('hold', this.ta), e = this.shE; L.p.lerpVectors(A.p, L.p, e); Q1.copy(L.q); L.q.slerpQuaternions(A.q, Q1, e); lerpArr(A.pose, L.pose, e, L.pose); }
       if (tac > 0.01 && T.swing) { const e = U.smooth(0.15, 0.85, tac), B = this._t('swing', this.tb); B.p.x += sn * 0.02; B.p.y += Math.abs(sn) * 0.03; B.p.z += cs * 0.085; L.p.lerp(B.p, e); L.q.slerp(B.q, e); lerpArr(L.pose, B.pose, e, L.pose); }
-      let prop = null; if (mel >= 0) { prop = 'knife'; this._free(MELEE, mel, L); } else if (thr >= 0) { prop = thr < THROW.release ? (st.throwKind || 'frag') : null; this._free(THROW, thr, L); } else if (tb > 0) { prop = 'tablet'; this._free(TABLET, tb, L); }
+      const kn = !!st.knife; let prop = null; if (kn && thr < 0 && !(tb > 0)) { L.p.set(-0.24, -0.46, -0.22); } if (mel >= 0 && !kn) { prop = 'knife'; this._free(MELEE, mel, L); } else if (thr >= 0) { prop = thr < THROW.release ? (st.throwKind || 'frag') : null; this._free(THROW, thr, L); } else if (tb > 0) { prop = 'tablet'; this._free(TABLET, tb, L); }
       const E = eq * 0.5; if (E > 0.001 && !K && !prop) { L.p.y -= E * 0.25; L.p.x -= E * 0.10; }
       this.lh.position.copy(L.p); this.lh.quaternion.copy(L.q); this.L.setPose(L.pose);
       this.eL.set(U.lerp(-0.17, -0.13, ads), -0.40, U.lerp(-0.24, -0.22, ads)); if (prop) this.eL.set(-0.30, -0.36, -0.02); this.L.aim(this.eL);
       // ---- right hand
       const Rr = this._t('grip', this.trh); if (rk1) this._hand(rk1, rkP, Rr); else if (spec && spec.rh) this._hand(spec.rh, kp, Rr); if (this.trig > 0.02 && !spec) { Rr.pose[1] += this.trig * 5; Rr.pose[2] += this.trig * 12; } else if (sp > 0.3 || spec || ins || prop) { const e = Math.max(spec ? U.smooth(0, 0.08, kp) * U.smooth(1, 0.92, kp) : 0, sp, ins ? 1 : 0, prop ? 1 : 0) * (spec && spec.rh || rk1 ? 0 : 1); Rr.pose[1] += (12 - Rr.pose[1]) * e; Rr.pose[2] += (14 - Rr.pose[2]) * e; Rr.pose[3] += (8 - Rr.pose[3]) * e; }
-      this.rh.position.copy(Rr.p); this.rh.quaternion.copy(Rr.q); this.H.setPose(Rr.pose); this.eR.set(U.lerp(0.24, 0.20, ads), -0.36, 0.02); this.H.aim(this.eR);
+      if (kn) { // knife held in the right hand, following the weapon's bob, sway and equip motion
+        this._free(KNIFE, mel >= 0 ? mel : 0, Rr); Rr.p.x += x - H[0] * 0.001; Rr.p.y += y - H[1] * 0.001; Rr.p.z += z - H[2] * 0.001; Q1.setFromEuler(E1.set((rx - H[3] * D2R) * 0.5, (ry - H[4] * D2R) * 0.5, (rz - H[5] * D2R) * 0.5, 'XYZ')); Rr.q.premultiply(Q1);
+      }
+      this.gun.visible = !kn; this.rh.position.copy(Rr.p); this.rh.quaternion.copy(Rr.q); this.H.setPose(Rr.pose); this.eR.set(U.lerp(0.24, 0.20, ads), -0.36, 0.02); if (kn) this.eR.set(0.32, -0.38, -0.02); this.H.aim(this.eR);
 
       // ---- magazine: seated, falling free or carried by the hand
       let magW = 1; if (P.mag) { const m = P.mag; m.matrixAutoUpdate = false; if (this.attached && T.magInv) { M1.compose(L.p, L.q, ONE).multiply(T.magInv); M2.compose(gp, gq, ONE).invert(); m.matrix.multiplyMatrices(M2, M1); m.visible = true; magW = 0; } else if (drop >= 0 && at && kp < at[0]) { const q = Math.min(drop, 0.8); Q1.setFromAxisAngle(P1.set(1, 0.15, 0.3).normalize(), -q * 2.6); M2.compose(gp, gq, ONE); M1.compose(P1.set(-0.10 * q, -0.55 * q - 5.2 * q * q, -0.05 * q), Q1, ONE); Q2.copy(gq).invert(); P2.copy(P1).applyQuaternion(Q2); const pv = C.TT.mag.p; M1.compose(P2, Q1, ONE); m.matrix.copy(M1); m.visible = q < 0.45; magW = 0; } else { m.matrix.identity(); m.visible = !(spec && spec.gone && kp > spec.gone[0] && kp < spec.gone[1]); } m.matrixWorldNeedsUpdate = true; }
@@ -564,6 +567,8 @@
 
       // ---- props
       for (const k in this.pr) this.pr[k].visible = false; if (!prop && spec && spec === C.shell) { prop = kp < spec.gone && this.shE > 0.2 ? 'shell' : null; } if (prop && this.pr[prop]) { const o = this.pr[prop], f = HOLD[prop]; o.visible = true; o.position.copy(f.p).applyQuaternion(L.q).add(L.p); o.quaternion.copy(L.q).multiply(f.q); if (THROW.pin && o.children[1] && thr >= 0) o.children[1].visible = thr < 0.17; if (prop === 'tablet' && !this.scr.material.map) { this.scr.material.map = screenTex(); this.scr.material.needsUpdate = true; } }
+
+      if (kn) { const o = this.pr.knife; o.visible = true; o.position.copy(HOLD.blade.p).applyQuaternion(Rr.q).add(Rr.p); o.quaternion.copy(Rr.q).multiply(HOLD.blade.q); }
 
       // ---- lens and scope handling, camera
       const sc = Math.max(st.scope || 0, w.sight === 'scope' && (st.ads || 0) > 0.88 ? 1 : 0); this.hidden = sc > 0.5 && w.sight === 'scope'; this.root.visible = !this.hidden;
@@ -594,10 +599,11 @@
     rifle: [[-0.052, -0.030, 0.045, -0.24, 0.80, 0.30], [-0.020, -0.045, 0.075, 0.86, 0.30, -0.16]], pistol: [[-0.02, -0.055, 0.04, -0.50, 0.42, 0.15], [0.0, -0.030, 0.07, 0.95, 0.12, -0.10]] };
   const FLASH = [ // size, length, petals, power, lifetime, light on the gun
     { s: 0.155, l: 0.21, pet: [4, 4, 5], pow: 9, t: 0.042, light: 0.55 }, { s: 0.19, l: 0.25, pet: [3, 5, 5], pow: 10, t: 0.045, light: 0.65 }, { s: 0.035, l: 0.045, pet: [3, 5], pow: 2.2, t: 0.026, light: 0.05 }, { s: 0.30, l: 0.46, pet: [6, 7, 9], pow: 11, t: 0.055, light: 0.9 }, { s: 0.20, l: 0.24, pet: [5, 6, 3], pow: 10, t: 0.042, light: 0.65 }, { s: 0.34, l: 0.30, pet: [2, 2, 4], pow: 12, t: 0.055, light: 0.95, side: true }, { s: 0.13, l: 0.15, pet: [5, 3, 4], pow: 8, t: 0.036, light: 0.45 }];
-  const HOLD = { frag: { p: new V3(0.004, -0.046, -0.088), q: new QT().setFromEuler(new THREE.Euler(0, 1.45, 0)) }, flash: { p: new V3(0.004, -0.042, -0.086), q: new QT().setFromEuler(new THREE.Euler(0, 1.45, 0)) }, smoke: { p: new V3(0.004, -0.042, -0.086), q: new QT().setFromEuler(new THREE.Euler(0, 1.45, 0)) }, knife: { p: new V3(0.0, -0.030, -0.084), q: new QT().setFromEuler(new THREE.Euler(0, -1.45, 0)) }, tablet: { p: new V3(0.090, -0.028, -0.115), q: new QT().setFromEuler(new THREE.Euler(-1.45, 0, 0)) }, shell: { p: new V3(0.024, -0.040, -0.130), q: new QT().setFromEuler(new THREE.Euler(0, 0.5, 0)) } };
+  const HOLD = { frag: { p: new V3(0.004, -0.046, -0.088), q: new QT().setFromEuler(new THREE.Euler(0, 1.45, 0)) }, flash: { p: new V3(0.004, -0.042, -0.086), q: new QT().setFromEuler(new THREE.Euler(0, 1.45, 0)) }, smoke: { p: new V3(0.004, -0.042, -0.086), q: new QT().setFromEuler(new THREE.Euler(0, 1.45, 0)) }, knife: { p: new V3(0.0, -0.030, -0.084), q: new QT().setFromEuler(new THREE.Euler(0, -1.45, 0)) }, blade: { p: new V3(0.0, -0.030, -0.084), q: new QT().setFromEuler(new THREE.Euler(0, 1.45, 0)) }, tablet: { p: new V3(0.090, -0.028, -0.115), q: new QT().setFromEuler(new THREE.Euler(-1.45, 0, 0)) }, shell: { p: new V3(0.024, -0.040, -0.130), q: new QT().setFromEuler(new THREE.Euler(0, 0.5, 0)) } };
   const GN = [0, 42, 52, 34, 0, 44, 52, 34, 2, 46, 52, 34, 3, 48, 50, 34, 10, 4, 0, 20, 26], GK = [0, 66, 78, 44, 0, 68, 80, 46, 0, 70, 80, 46, 0, 72, 78, 44, 20, 0, 0, 26, 34];
   const THROW = { release: 0.66, pin: true, gun: [[0, 0, 0, 0, 0, 0, 0], [0.12, 18, -26, 14, -9, -7, -9], [0.40, 26, -34, 20, -13, -8, -12], [0.62, 30, -44, 24, -15, -13, -14], [0.85, 14, -20, 10, -6, -5, -6], [1, 0, 0, 0, 0, 0, 0]], lh: [[0, -210, -330, -250, 0, 40, 60], [0.12, -60, -112, -330, 25, 20, 70], [0.17, -92, -104, -325, 28, 34, 82], [0.40, -165, -52, -262, 58, 24, 66], [0.55, -140, -10, -270, 72, 10, 52], [0.66, -56, 6, -470, -18, -14, 24], [0.76, -10, -80, -500, -60, -22, 0], [1, -80, -420, -330, -70, -10, 10]], pose: [[0, GN], [0.60, GN], [0.68, POSE.open], [1, POSE.relax]] };
   const MELEE = { gun: [[0, 0, 0, 0, 0, 0, 0], [0.14, 26, -34, 22, -12, -14, -14], [0.42, 34, -44, 28, -15, -18, -18], [0.75, 14, -18, 10, -6, -7, -7], [1, 0, 0, 0, 0, 0, 0]], lh: [[0, -240, -250, -200, 10, 30, 70], [0.13, -250, -96, -250, 18, 62, 76], [0.21, -215, -70, -290, 14, 50, 80], [0.34, 12, -52, -470, 4, -26, 84], [0.44, 70, -78, -440, -4, -52, 92], [0.70, -60, -230, -330, -10, -10, 80], [1, -220, -420, -250, 0, 20, 70]], pose: [[0, GK], [1, GK]] };
+  const KNIFE = { lh: [[0, 175, -150, -330, 18, -48, -62], [0.12, 250, -84, -270, 18, -62, -76], [0.21, 215, -64, -300, 14, -50, -80], [0.34, -12, -60, -450, 4, 26, -84], [0.46, -95, -100, -410, -4, 52, -92], [0.72, 90, -190, -330, 8, 0, -76], [1, 175, -150, -330, 18, -48, -62]], pose: [[0, GK], [1, GK]] };
   const TABLET = { lh: [[0, -200, -470, -230, 60, 20, 0], [1, -152, -118, -268, 62, 12, -6]], pose: [[0, POSE.flat], [1, [-2, 14, 26, 14, 0, 14, 28, 14, 2, 16, 30, 16, 4, 20, 32, 16, 26, -10, 0, 20, 24]]] };
   BW.ViewModel = ViewModel;
   // key moments of the reload animations (fraction of the reload time) for sounds: BW.RELOAD_EV[id].tac / .empty = [[p, part], ...]

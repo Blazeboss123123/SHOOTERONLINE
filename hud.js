@@ -146,7 +146,7 @@
   }
 
   // ------------------------------------------------------------------ top-down map drawn from the collision world
-  const MAP = { x0: -80, z0: -64, w: 160, h: 130, s: 7, cv: null };
+  const MAP = { x0: -80, z0: -64, w: 160, h: 130, s: BW.MAP === 'yard' ? 14 : 7, cv: null };
   function buildMap(L) {
     const S = MAP.s, cv = document.createElement('canvas'); cv.width = MAP.w * S; cv.height = MAP.h * S; const c = cv.getContext('2d');
     c.scale(S, S); c.translate(-MAP.x0, -MAP.z0);
@@ -194,7 +194,7 @@
     ffa: { name: 'Free for all', desc: 'Everyone for themselves. First to the limit wins.', online: 1 }
   };
   const DIFF = [['Recruit', 'Slow reactions and loose aim. Good for learning the harbour.'], ['Regular', 'They flank, take cover and shoot back. A fair fight.'], ['Hardened', 'Fast, accurate and coordinated. Stay behind something solid.'], ['Veteran', 'A mistake in the open is your last one.']];
-  const TIPS = ['Double-tap SHIFT for a tactical sprint. You give up your aim for the speed.', 'Drawing the Warden is faster than reloading.', 'Hold SHIFT while scoped to steady the Longreach.', 'Shooting shows you on the enemy minimap. The Wasp-9 is suppressed.', 'Containers with open ends are shortcuts, and traps.', 'Tap C while sprinting to slide into cover.', 'Bullets punch through glass. So do theirs.', 'Kill streaks count from your last death. Press 3, 4 or 5 to call them in.', 'Look for the metal stairs: the container roofs cover the whole south lane.'];
+  const TIPS = ['Double-tap SHIFT for a tactical sprint. You give up your aim for the speed.', 'Drawing the Warden is faster than reloading.', 'Hold SHIFT while scoped to steady the Longreach.', 'Shooting shows you on the enemy minimap. The Wasp-9 is suppressed.', 'Containers with open ends are shortcuts, and traps.', 'Tap C while sprinting to slide into cover.', 'Bullets punch through glass. So do theirs.', 'Kill streaks count from your last death. Press 3, 4 or 5 to call them in.', 'Press ' + BW.Binds.name('KeyX') + ' to hold the knife. You run faster with it out.', 'Look for the metal stairs: the container roofs cover the whole south lane.'];
   const SET_DEF = { sens: 1, adsSens: 0.8, fov: 80, quality: 'auto', mblur: false, master: 0.8, sfx: 1, music: 0.6, voice: 0.8, bright: 1, invertY: false, toggleAds: false, blood: true, fps: false };
   const pc = v => Math.round(v * 100) + '%', f2 = v => v.toFixed(2);
   const SET_UI = [
@@ -426,10 +426,10 @@
       R.innerHTML = '<div class="wl" id="h-wl"></div><canvas id="cvx"></canvas><div class="fr"><div class="mm"><canvas></canvas></div><div class="mmf"><span>Scout drone</span><div class="xp"><div></div></div></div>' +
         '<div class="top"><canvas class="cmp"></canvas><div class="score"><div class="sd"><b></b><div class="bk"><i></i></div></div><div class="mid"><b></b><span></span></div><div class="sd e"><b></b><div class="bk"><i></i></div></div></div><div class="flags"></div></div>' +
         '<div class="fps"></div><div class="feed"></div><div class="sp">' + svg('shield') + '<span></span></div><div class="hp"><div class="h1">' + svg('plus') + '<b></b><span></span></div><div class="bk"><i class="gh"></i><i></i></div></div>' +
-        '<div class="sk"></div><div class="am"><div class="a1"><div class="nm"><b></b><span></span></div><div class="ct"></div><div class="rs"></div></div><canvas class="bl"></canvas><div class="a2"><div class="fg">' + key('G', 1) + svg('frag') + '<b></b></div><div class="tc">' + key('Q', 1) + '<span></span><b></b></div><div class="ot">' + key('2', 1) + '<i class="gun"></i></div></div></div>' +
-        '<div class="ban"><b></b><span></span></div><div class="med"></div><div class="sub"></div></div>' +
+        '<div class="sk"></div><div class="am"><div class="a1"><div class="nm"><b></b><span></span></div><div class="ct"></div><div class="rs"></div></div><canvas class="bl"></canvas><div class="a2"><div class="fg">' + key('G', 1) + svg('frag') + '<b></b></div><div class="tc">' + key('Q', 1) + '<span></span><b></b></div><div class="ot">' + key('2', 1) + '<i class="gun"></i></div><div class="kn">' + key('X', 1) + svg('knife') + '</div></div></div>' +
+        '<div class="smap"><div class="sm-h"><b>Hammerfall</b><span></span></div><canvas></canvas><p></p></div><div class="ban"><b></b><span></span></div><div class="med"></div><div class="sub"></div></div>' +
         '<div class="cc"><div class="cd"></div><div class="aim"></div><div class="hint"></div><div class="rel"><span></span><div class="xp"><div></div></div></div><div class="pop"><b></b></div><div class="prm"></div><div class="cap"><span></span><div class="xp"><div></div></div></div></div>';
-      const q = s => $(s, R), e = this.e = { wl: q('#h-wl'), cvx: q('#cvx'), mm: q('.mm canvas'), mmf: q('.mmf'), mmb: q('.mmf .xp > div'), cmp: q('.cmp'), score: q('.score'), sa: q('.sd b'), sab: q('.sd i'), se: q('.sd.e b'), seb: q('.sd.e i'), tm: q('.mid b'), ti: q('.mid span'), flags: q('.flags'), fps: q('.fps'), feed: q('.feed'), sp: q('.sp'), spt: q('.sp span'), hp: q('.hp'), hpn: q('.hp b'), hpl: q('.hp .h1 span'), hpb: q('.hp .bk i:last-child'), hpg: q('.hp .gh'), sk: q('.sk'), am: q('.am'), nm: q('.nm b'), md: q('.nm span'), ct: q('.am .ct'), rs: q('.am .rs'), belt: q('.am .bl'), fg: q('.fg'), fgn: q('.fg b'), tc: q('.tc'), tci: q('.tc > span:nth-child(2)'), tcn: q('.tc b'), ot: q('.ot'), otg: q('.ot .gun'), otk: q('.ot .key'), ban: q('.ban'), bant: q('.ban b'), bans: q('.ban span'), med: q('.med'), sub: q('.sub'), aim: q('.aim'), cd: q('.cd'), hint: q('.hint'), rel: q('.rel'), relt: q('.rel span'), relb: q('.rel .xp > div'), pop: q('.pop'), popn: q('.pop b'), prm: q('.prm'), cap: q('.cap'), capt: q('.cap span'), capb: q('.cap .xp > div') };
+      const q = s => $(s, R), e = this.e = { wl: q('#h-wl'), cvx: q('#cvx'), mm: q('.mm canvas'), mmf: q('.mmf'), mmb: q('.mmf .xp > div'), cmp: q('.cmp'), score: q('.score'), sa: q('.sd b'), sab: q('.sd i'), se: q('.sd.e b'), seb: q('.sd.e i'), tm: q('.mid b'), ti: q('.mid span'), flags: q('.flags'), fps: q('.fps'), feed: q('.feed'), sp: q('.sp'), spt: q('.sp span'), hp: q('.hp'), hpn: q('.hp b'), hpl: q('.hp .h1 span'), hpb: q('.hp .bk i:last-child'), hpg: q('.hp .gh'), sk: q('.sk'), am: q('.am'), nm: q('.nm b'), md: q('.nm span'), ct: q('.am .ct'), rs: q('.am .rs'), belt: q('.am .bl'), fg: q('.fg'), fgn: q('.fg b'), tc: q('.tc'), tci: q('.tc > span:nth-child(2)'), tcn: q('.tc b'), ot: q('.ot'), otg: q('.ot .gun'), otk: q('.ot .key'), kn: q('.kn'), knk: q('.kn .key'), ban: q('.ban'), bant: q('.ban b'), bans: q('.ban span'), med: q('.med'), sub: q('.sub'), aim: q('.aim'), cd: q('.cd'), hint: q('.hint'), rel: q('.rel'), relt: q('.rel span'), relb: q('.rel .xp > div'), pop: q('.pop'), popn: q('.pop b'), prm: q('.prm'), cap: q('.cap'), capt: q('.cap span'), capb: q('.cap .xp > div') };
       const flag = p => { const f = mk('div', 'fl', '<svg viewBox="0 0 38 38"><circle class="bg" cx="19" cy="19" r="14.500"/><circle class="pr" cx="19" cy="19" r="17" pathLength="100" transform="rotate(-90 19 19)"/></svg><b></b>', p); f.b = $('b', f); f.p = $('.pr', f); return f; };
       this.hf = [0, 1, 2].map(() => flag(e.flags)); this.wf = [0, 1, 2].map(() => { const w = mk('div', 'wf', '<i></i><span></span>', e.wl); w.f = flag(w); w.i = $('i', w); w.s = $('span', w); vis(w, false); return w; });
       this.wn = [0, 1, 2, 3].map(() => { const w = mk('div', 'wn', '<i></i>' + svg('frag'), e.wl); w.i = $('i', w); vis(w, false); return w; });
@@ -446,7 +446,7 @@
       if (this.blind > 0) { this.blind = Math.max(0, this.blind - dt * 0.45); opa(this.root, 1 - 0.9 * sat(this.blind * 1.6)); }
       this._score(s); this._compass(s); this._minimap(dt, s); this._timers(dt);
       this._world(s, cam, dead); { const g = dead ? 0 : s.scope || 0; this.sq = g > 0.9 ? Math.min(1, (this.sq || 0) + dt * 9) : g > 0 ? g : Math.max(0, (this.sq || 0) - dt * 14); if (this.sq > 0.02) this._scopeOn(s, this.sq); else if (this._scopeO) this._scopeOff(); }
-      this._centre(dt, s, dead); vis(e.hp, !dead); vis(e.am, !dead); vis(e.sk, !dead); if (dead) vis(e.sp, false); if (!dead) { this._health(dt, s); this._ammo(s); this._streaks(s); }
+      this._centre(dt, s, dead); vis(e.hp, !dead); vis(e.am, !dead); vis(e.sk, !dead); if (dead) vis(e.sp, false); if (!dead) { this._health(dt, s); this._ammo(s); this._streaks(s); } this._strikeMap(dead ? null : s.mark, s);
       vis(e.fps, this.settings.fps); if (this.settings.fps) txt(e.fps, Math.round(s.fps || 0) + ' fps');
     }
 
@@ -501,17 +501,36 @@
 
     _ammo(s) {
       const e = this.e, w = s.wep; if (!w) { vis(e.am, false); return; } const W = BW.WEAPONS[w.id] || {}, a = w.ammo | 0, mag = w.mag || 1, low = a <= Math.max(1, Math.floor(mag * 0.25));
-      if (this._wid !== w.id) { this._wid = w.id; txt(e.nm, w.name || W.name || ''); const m = w.mode || W.mode; e.md.innerHTML = ({ auto: '<i></i><i></i><i></i>', semi: '<i></i>', pump: '<i></i>', bolt: '<i></i>' }[m] || '<i></i>') + '&nbsp;' + ({ auto: 'Auto', semi: 'Semi-auto', pump: 'Pump action', bolt: 'Bolt action' }[m] || esc(m)); }
+      txt(e.knk, BW.Binds.name('KeyX')); vis(e.kn, w.id !== 'knife'); if (w.id === 'knife') { if (this._wid !== 'knife') { this._wid = 'knife'; txt(e.nm, w.name); e.md.textContent = 'Melee'; txt(e.ct, ''); txt(e.rs, ''); cls(e.am, 'low', false); this._am = this._bsig = undefined; this.cB.clearRect(0, 0, 1e4, 1e3); } } else this._gunAmmo(s, w, W, a, mag, low);
+      this._gear(s);
+    }
+    _gunAmmo(s, w, W, a, mag, low) {
+      const e = this.e; if (this._wid !== w.id) { this._wid = w.id; txt(e.nm, w.name || W.name || ''); const m = w.mode || W.mode; e.md.innerHTML = ({ auto: '<i></i><i></i><i></i>', semi: '<i></i>', pump: '<i></i>', bolt: '<i></i>' }[m] || '<i></i>') + '&nbsp;' + ({ auto: 'Auto', semi: 'Semi-auto', pump: 'Pump action', bolt: 'Bolt action' }[m] || esc(m)); }
       txt(e.ct, String(a)); txt(e.rs, String(w.res | 0)); cls(e.am, 'low', low);
       if (this._am !== a) { if (a < this._am) { e.ct.style.animation = 'none'; this._bump = 2; } this._am = a; } else if (this._bump) { if (--this._bump === 0) e.ct.style.animation = 'bump .12s'; }
       const sig = w.id + a + '/' + mag; if (this._bsig !== sig) {
         this._bsig = sig; const c = this.cB, k = this.k; c.setTransform(k, 0, 0, k, 0, 0); c.clearRect(0, 0, 300, 19); const n = Math.min(mag, 50), per = mag / n, pl = W.pellets, bw = clamp(300 / n * 0.62, 2.6, pl ? 12 : 9), st = Math.min(300 / n, bw * 1.75), full = Math.ceil(a / per); c.shadowColor = 'rgba(0,0,0,.6)'; c.shadowBlur = 2 * k;
         for (let i = 0; i < n; i++) { const x = 300 - (i + 1) * st + (st - bw), on = i < full; c.globalAlpha = on ? 1 : 0.28; c.fillStyle = on ? low ? FOE : INK : INK; if (pl) { c.fillRect(x, 2, bw, 11); c.fillStyle = on ? AMBER : INK; c.fillRect(x, 14, bw, 4); } else { const t = bw * 0.9; c.beginPath(); c.moveTo(x, 18); c.lineTo(x, 3 + t); c.quadraticCurveTo(x, 3, x + bw / 2, 1.5); c.quadraticCurveTo(x + bw, 3, x + bw, 3 + t); c.lineTo(x + bw, 18); c.fill(); } } c.globalAlpha = 1; c.shadowBlur = 0;
       }
-      txt(e.fgn, String(s.frags | 0)); cls(e.fg, 'none', !(s.frags > 0)); txt(e.tcn, String(s.tacs | 0)); cls(e.tc, 'none', !(s.tacs > 0)); const tk = s.tacKind || 'flash'; if (this._tk !== tk) { this._tk = tk; e.tci.innerHTML = svg(I[tk] ? tk : 'flash'); }
+    }
+    _gear(s) {
+      const e = this.e; txt(e.fgn, String(s.frags | 0)); cls(e.fg, 'none', !(s.frags > 0)); txt(e.tcn, String(s.tacs | 0)); cls(e.tc, 'none', !(s.tacs > 0)); const tk = s.tacKind || 'flash'; if (this._tk !== tk) { this._tk = tk; e.tci.innerHTML = svg(I[tk] ? tk : 'flash'); }
       const o = s.other; vis(e.ot, !!o); if (o && this._oid !== o.id) { this._oid = o.id; e.otg.className = 'gun gi-' + o.id; txt(e.otk, BW.Binds.name((BW.WEAPONS[o.id] || {}).pistol ? 'Digit2' : 'Digit1')); }
     }
 
+    // Hammerfall target picker: a north-up map; the game moves the target with the mouse (game.js markInput).
+    _strikeMap(m, s) {
+      const el = this.sm || (this.sm = $('.smap', this.root)); cls(el, 'on', !!m); if (!m) return; const cv = $('canvas', el), V = BW.STRIKE.view, k = Math.min(innerWidth * 0.8 / V[2], innerHeight * 0.68 / V[3]), W = Math.round(V[2] * k), H = Math.round(V[3] * k), q = Math.min(2, devicePixelRatio || 1); m.k = k;
+      if (cv.width !== Math.round(W * q) || cv.height !== Math.round(H * q)) { cv.width = Math.round(W * q); cv.height = Math.round(H * q); cv.style.width = W + 'px'; cv.style.height = H + 'px'; }
+      const c = cv.getContext('2d'), X = x => (x - V[0]) * k, Y = z => (z - V[1]) * k; c.setTransform(q, 0, 0, q, 0, 0); c.fillStyle = '#0c1216'; c.fillRect(0, 0, W, H); drawBase(c, V[0], V[1], k);
+      // where the bombs land
+      const R = BW.STRIKE.r * k, L = BW.STRIKE.gap * 3 * k, x = X(m.x), y = Y(m.z); c.save(); c.translate(x, y); c.rotate(Math.PI / 2 - m.a); c.beginPath(); c.arc(-L, 0, R, PI / 2, PI * 1.5); c.arc(L, 0, R, -PI / 2, PI / 2); c.closePath(); c.fillStyle = 'rgba(255,75,58,.3)'; c.fill(); c.lineWidth = 2; c.strokeStyle = FOE; c.stroke(); c.fillStyle = '#fff'; for (let i = -3; i <= 3; i++) { c.beginPath(); c.arc(i * L / 3, 0, 2.6, 0, TAU); c.fill(); } c.restore();
+      c.strokeStyle = '#fff'; c.lineWidth = 2; c.beginPath(); c.arc(x, y, 11, 0, TAU); for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { c.moveTo(x + a * 6, y + b * 6); c.lineTo(x + a * 19, y + b * 19); } c.stroke();
+      const arrow = (px, pz, yaw, col, z) => { c.save(); c.translate(X(px), Y(pz)); c.rotate(-yaw); c.scale(z, z); c.beginPath(); c.moveTo(0, -8); c.lineTo(6, 6); c.lineTo(0, 3); c.lineTo(-6, 6); c.closePath(); c.fillStyle = col; c.fill(); c.lineWidth = 1.5; c.strokeStyle = 'rgba(6,10,14,.9)'; c.stroke(); c.restore(); };
+      if (s.mode === 'dom') { c.font = this._font(15, 700); c.textAlign = 'center'; for (const f of s.flags) { c.fillStyle = f.owner === 0 ? ALLY : f.owner === 1 ? FOE : INK; c.beginPath(); c.arc(X(f.x), Y(f.z), 10, 0, TAU); c.fill(); c.fillStyle = '#0a0e12'; c.fillText(f.id, X(f.x), Y(f.z) + 5.3); } }
+      for (const b of s.blips) if (b.team === 0) arrow(b.x, b.z, b.yaw || 0, ALLY, 1); else if (b.k > 0.02) { c.globalAlpha = sat(b.k * 1.2); c.fillStyle = FOE; c.beginPath(); c.arc(X(b.x), Y(b.z), 6, 0, TAU); c.fill(); c.lineWidth = 1.5; c.strokeStyle = '#1e0200'; c.stroke(); c.globalAlpha = 1; }
+      arrow(s.x, s.z, s.yaw, AMBER, 1.35); const h = $('.sm-h span', el); txt(h, m.near ? 'You are inside the blast area' : 'Pick a target'); cls(h, 'bad', m.near); txt($('p', el), 'Move the mouse to aim, click to strike. Scroll to turn the bomb line. Right click to cancel.');
+    }
     _streaks(s) {
       const K = s.streaks || [], e = this.e; let id = ''; for (let i = 0; i < K.length; i++) id += K[i].id + K[i].need;
       if (this._sid !== id) { this._sid = id; e.sk.textContent = ''; this.sk = K.map((q, i) => { const d = mk('div', 'ss', svg(streakIcon(q)) + key(BW.Binds.name('Digit' + (3 + i))) + '<em></em><div class="xp"><div></div></div>', e.sk); d.n = $('em', d); d.b = $('.xp > div', d); return d; }); }

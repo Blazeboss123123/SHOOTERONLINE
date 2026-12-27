@@ -594,7 +594,8 @@
   const props = {};
   function prop(kind) {
     if (props[kind]) return props[kind]; const b = new BW.GB();
-    if (kind === 'shell') b.cz(0, 0, -0.028, 0.018, 0.0098, 0.0098, 'red', 10).cz(0, 0, 0.018, 0.030, 0.0102, 0.0102, 'brass', 10);
+    if (kind === 'knife') b.box(0, -0.052, 0.018, 0.024, 0.105, 0.030, 'poly', -0.5).box(0, 0.004, -0.013, 0.014, 0.010, 0.062, 'steel', -0.5).box(0, 0.085, -0.057, 0.005, 0.170, 0.030, 'bright', -0.5); // gun space: handle in the pistol grip, blade up and forward
+    else if (kind === 'shell') b.cz(0, 0, -0.028, 0.018, 0.0098, 0.0098, 'red', 10).cz(0, 0, 0.018, 0.030, 0.0102, 0.0102, 'brass', 10);
     else if (kind === 'frag') b.push(new THREE.SphereGeometry(0.031, 12, 9).scale(1, 1.12, 1), 'grn', b.mtx(0, 0, 0)).cy(0, 0.036, 0, 0.012, 0.022, 'steel', 8).box(0.012, 0.028, 0, 0.006, 0.05, 0.012, 'steel', 0, 0, 0.35);
     else b.cy(0, 0, 0, 0.022, 0.095, kind === 'smoke' ? 'grn' : 'steel', 12).cy(0, 0.054, 0, 0.012, 0.020, 'steel', 8).box(0.014, 0.036, 0, 0.005, 0.06, 0.012, 'steel', 0, 0, 0.2);
     return props[kind] = b.all();
@@ -628,7 +629,7 @@
       this.group = new THREE.Group(); this.bones = []; for (let i = 0; i < NB; i++) { const b = new THREE.Bone(); b.position.set(...REST[i]); this.bones.push(b); this.group.add(b); }
       this.mesh = new THREE.SkinnedMesh(RG.build(team, variant), this.mat); this.mesh.bind(new THREE.Skeleton(this.bones, REST.map(r => new THREE.Matrix4().makeTranslation(-r[0], -r[1], -r[2]))), new THREE.Matrix4());
       this.mesh.castShadow = this.mesh.receiveShadow = true; this.mesh.frustumCulled = true; this.mesh.boundingSphere = new THREE.Sphere(new V3(0, 0.95, -0.1), 1.45); this.group.add(this.mesh); if (RG.attach) RG.attach(this.mesh);
-      this.gun = new THREE.Mesh(undefined, this.gmat); this.part = new THREE.Mesh(undefined, this.gmat); this.nade = new THREE.Mesh(prop('frag'), this.gmat); for (const m of [this.gun, this.part, this.nade]) { m.castShadow = true; this.group.add(m); } this.part.visible = this.nade.visible = false; scene.add(this.group);
+      this.gun = new THREE.Mesh(undefined, this.gmat); this.part = new THREE.Mesh(undefined, this.gmat); this.nade = new THREE.Mesh(prop('frag'), this.gmat); this.blade = new THREE.Mesh(prop('knife'), this.gmat); this.blade.visible = this.knife = false; for (const m of [this.gun, this.part, this.nade, this.blade]) { m.castShadow = true; this.group.add(m); } this.part.visible = this.nade.visible = false; scene.add(this.group);
       // muzzle flash: a star facing forward and two crossed tongues of flame along the barrel
       const fm = BW.flashMat(BW._flashTex), pg = new THREE.PlaneGeometry(1, 1), sg = new THREE.PlaneGeometry(1, 1).rotateY(PI / 2).translate(0, 0, -0.30); this.fmat = fm; this.fg = new THREE.Group(); this.fl = new THREE.Mesh(pg, fm); this.fl2 = new THREE.Mesh(sg, fm); this.fl3 = new THREE.Mesh(sg, fm); this.fl3.rotation.z = PI / 2; this.fg.add(this.fl, this.fl2, this.fl3); this.gun.add(this.fg); this.fg.visible = false; this.flT = 0;
       this.J = {}; for (const k of JN) this.J[k] = new V3();
@@ -640,7 +641,9 @@
       this.ph = Math.random(); this.cr = this.aim = this.aim0 = this.run = this.run0 = this.air = this.bl = this.mk = 0; this.ly = 0; this.turn = false; this.moving = false; this.back = false; this.ys = 0; this.px = this.py = this.pz = 0; this.vy = 0; this.wasAir = false;
       this.ax = this.az = 0; this.kick = this.kickV = 0; this.kr = this.krV = 0; this.fx = this.fz = this.fw = this.fxv = this.fzv = this.fwv = 0; this.land = this.landV = 0; this.cy = 0; this.rl = 0; this.rlw = 0; this.thw = 0; this.thp = 0; this.mT = -1; this.mWas = 0; this.eq = 1; this.cyc = -1; this.py0 = 0.95; this.knl = 0; this.lk = 0; this.feet[0].sw = this.feet[1].sw = -1;
     }
+    setKnife() { this.setGun('warden'); this.knife = true; this.gun.visible = false; } // one-handed pistol stance with a knife in it
     setGun(id) {
+      this.knife = false;
       if (this.id && this.id !== id && !this.fresh) { this.eq = 0; this.hR.copy(this.J.wrR); this.hL.copy(this.J.wrL); this.hqR.copy(this.bones[I.HAR].quaternion); this.hqL.copy(this.bones[I.HAL].quaternion); } // the new weapon comes up from low, the hands glide over from where they were
       this.id = id; const m = BW.gunModel(id), w = BW.WEAPONS && BW.WEAPONS[id] || {}; this.gm = m.meta; this.gall = m.all; this.gun.geometry = m.all; this.gun.visible = true; if (!m.all.boundingBox) m.all.computeBoundingBox();
       this.pistol = !!w.pistol || !m.meta.left; this.butt = m.all.boundingBox.max.z; this.ez = this.pistol ? 0.50 : this.butt - (w.sight === 'scope' ? 0.090 : 0.150); this.kk = w.kick || 0.03; this.shells = !!w.shells; this.cycN = w.mode === 'pump' ? 'pump' : w.mode === 'bolt' ? 'bolt' : null; this.quiet = w.snd === 'smg';
@@ -784,14 +787,14 @@
 
       // ---- left hand: handguard, or the reload choreography, or shielding the eyes
       let op = 0; if (rlw > 0.004) { const K = this.shells ? SHELLS : RELOAD, r = this.rl; let j = 0; while (j < K.length - 2 && r > K[j + 1][0]) j++; const u = ease(sat((r - K[j][0]) / (K[j + 1][0] - K[j][0]))); this._lframe(K[j][1]); gA.copy(gc); q5.copy(qH); this._lframe(K[j + 1][1]); gA.lerp(gc, u); q5.slerp(qH, u); if (!this.shells) op = K[j][1] !== K[j + 1][1] && (r < 0.09 || r > 0.76) ? sin(u * PI) * 0.6 : 0; if (rlw < 0.995) { this._lframe(0); gA.lerp(gc, 1 - rlw); q5.slerp(qH, 1 - rlw); } gc.copy(gA); qH.copy(q5); } else this._lframe(0);
-      if (this.pistol && wr > 0.002) { const w = wr; rv(a1, -0.17, -0.02 - 0.03 * osc, -0.24 + 0.09 * osc, qC).add(C0); gc.lerp(a1, w); eul(q2, 1.25, 0.25, 0); q2.premultiply(qC); qH.slerp(q2, w); }
+      if (this.pistol && (wr > 0.002 || this.knife)) { const w = this.knife ? 1 : wr; rv(a1, -0.17, -0.02 - 0.03 * osc, -0.24 + 0.09 * osc, qC).add(C0); gc.lerp(a1, w); eul(q2, 1.25, 0.25, 0); q2.premultiply(qC); qH.slerp(q2, w); }
       if (bl > 0.01) { gA.copy(gc); q5.copy(qH); this._lframe(5); gc.lerpVectors(gA, gc, bl); qH.slerpQuaternions(q5, qH, bl); op = max(op, bl * 0.8); }
       rv(hint, -0.42 - el0 - bl * 0.5 - run * 0.2, -0.92 + bl * 0.4, 0.10 + run * 0.3, qAim); b1.copy(J.shL).addScaledVector(hint, 0.22).lerp(gc, 0.25).sub(gc).normalize(); rv(a1, 0, 1, 0, qH); const wa = Math.acos(clamp(a1.dot(b1), -1, 1)), wx = clamp(wa - 0.60, 0, 0.75); if (wx > 0.001) { a2.crossVectors(a1, b1).normalize(); q1.setFromAxisAngle(a2, wx); qH.premultiply(q1); }
       rv(a1, GL.x, GL.y, GL.z, qH); tw1.copy(gc).sub(a1); if (eqH > 0.001) { tw1.lerp(this.hL, eqH); qH.slerp(this.hqL, eqH); } this._clav(I.CLL, J.shL, tw1, -1, qC, C0, 0); this._ik(J.shL, tw1, LU, LL, hint, I.UAL, 1, J.elL, J.wrL); this._hand(I.LAL, J.wrL, qH, op, -1);
       // moving gun parts: magazine in the hand, pump, bolt
       const gone = rl >= 0 && !this.shells && rl > 0.12 && rl < 0.70, sN = gone ? 'mag' : cy0 > 0.001 ? this.cycN : null, sG = sN && split(id, sN); g.geometry = sG ? sG.rest : this.gall; let pv = false;
       if (sG) { this.part.geometry = sG.part; if (gone) { pv = rl < 0.38 || rl > 0.46; q2.copy(Q_MG).invert().premultiply(qH); this.part.quaternion.copy(q2); const p = this.gm.magP; rv(a1, p[0] - 0.004, p[1] - 0.015, p[2], q2); rv(a2, GL.x, GL.y, GL.z, qH); this.part.position.copy(J.wrL).add(a2).sub(a1); } else { pv = true; this.part.quaternion.copy(q3); rv(a1, 0, 0, cy0 * 0.075, q3); this.part.position.copy(G).add(a1); } }
-      else if (this.shells && rl > 0.5 && rl < 0.94) { pv = true; this.part.geometry = prop('shell'); rv(a1, GL.x, GL.y - 0.02, GL.z - 0.04, qH); this.part.position.copy(J.wrL).add(a1); this.part.quaternion.copy(q3); } this.part.visible = pv;
+      else if (this.shells && rl > 0.5 && rl < 0.94) { pv = true; this.part.geometry = prop('shell'); rv(a1, GL.x, GL.y - 0.02, GL.z - 0.04, qH); this.part.position.copy(J.wrL).add(a1); this.part.quaternion.copy(q3); } this.part.visible = pv && !this.knife; this.gun.visible = !this.knife; this.blade.visible = this.knife; if (this.knife) { this.blade.position.copy(g.position); this.blade.quaternion.copy(g.quaternion); }
 
       // ---- legs
       for (let i = 0; i < 2; i++) {
@@ -833,7 +836,7 @@
       // the pose's exact rotations relative to the ragdoll frames; they relax to neutral while falling, so nothing pops
       this._frames(R.x); const o = R.o, inv = (a, b, out) => out.copy(a).invert().multiply(b); inv(qLo, B[I.PEL].quaternion, o[0]); inv(qRu, B[I.CHE].quaternion, o[1]); this._mid(q1, B); inv(q1, B[I.SPI].quaternion, o[2]); q1.slerpQuaternions(B[I.CHE].quaternion, B[I.HEA].quaternion, 0.5); inv(q1, B[I.NEC].quaternion, o[3]); this._headQ(R.x, B[I.CHE].quaternion, q1); inv(q1, B[I.HEA].quaternion, o[4]);
       for (let s = 0; s < 2; s++) { const L_ = s ? I.CLR : I.CLL, h = HINGE[s]; this._clavQ(s, B[I.CHE].quaternion, B[L_].position, R.x[s ? SR : SL], q1); inv(q1, B[L_].quaternion, o[5 + s]); a2.copy(R.d[s]); a3.subVectors(R.x[h[1]], R.x[h[2]]).normalize(); basis(a3, a2, q1); inv(q1, B[L_ + 3].quaternion, o[7 + s]); inv(B[L_ + 3].quaternion, B[L_ + 4].quaternion, o[9 + s]); }
-      this.gun.visible = this.part.visible = this.nade.visible = this.fg.visible = false; this.flT = 0; for (const b of B) b.matrixAutoUpdate = true;
+      this.blade.visible = this.gun.visible = this.part.visible = this.nade.visible = this.fg.visible = false; this.flT = 0; for (const b of B) b.matrixAutoUpdate = true;
     }
     // pelvis frame -> qLo, chest frame -> qRu (x = across, y = up the spine)
     _frames(X) { a1.addVectors(X[HL], X[HR]).multiplyScalar(0.5); a1.subVectors(X[WA], a1).normalize(); a2.subVectors(X[HR], X[HL]); a3.crossVectors(a2, a1).normalize(); basis(a1, a3, qLo); a1.subVectors(X[NK], X[WA]).normalize(); a2.subVectors(X[SR], X[SL]); a3.crossVectors(a2, a1).normalize(); basis(a1, a3, qRu); }
